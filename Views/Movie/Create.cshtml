@@ -1,0 +1,91 @@
+@model MovieReviewSite.Models.Movie
+@{
+    ViewData["Title"] = "新增電影";
+}
+
+<h2><i class="fas fa-plus-circle"></i> 新增電影</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-8">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label">電影名稱 *</label>
+                <input asp-for="Title" class="form-control" required />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label">劇情簡介 *</label>
+                <textarea asp-for="Description" class="form-control" rows="5" required></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ImageUrl" class="form-label">電影圖片網址 *</label>
+                    <input asp-for="ImageUrl" class="form-control" type="url" required />
+                    <small class="form-text text-muted">請輸入完整的圖片網址</small>
+                    <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">圖片預覽</label>
+                    <div class="border rounded p-2 text-center" style="height: 200px; background-color: #f8f9fa;">
+                        <img id="imagePreview" src="" alt="預覽" class="img-fluid" style="max-height: 100%; display: none;" 
+                             onerror="this.style.display='none';" />
+                        <div id="previewPlaceholder" class="text-muted d-flex align-items-center justify-content-center h-100">
+                            輸入網址後顯示預覽
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Category" class="form-label">分類 *</label>
+                    <input asp-for="Category" class="form-control" required />
+                    <small class="form-text text-muted">例如: 動作、劇情、喜劇、科幻等</small>
+                    <span asp-validation-for="Category" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="ReleaseYear" class="form-label">上映年度 *</label>
+                    <input asp-for="ReleaseYear" class="form-control" type="number" min="1900" max="@DateTime.Now.Year" required />
+                    <span asp-validation-for="ReleaseYear" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Director" class="form-label">導演</label>
+                    <input asp-for="Director" class="form-control" />
+                    <span asp-validation-for="Director" class="text-danger"></span>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> 儲存
+                </button>
+                <a href="@Url.Action("Index", "Movie")" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> 取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#ImageUrl').on('input', function() {
+                var url = $(this).val();
+                if (url) {
+                    $('#imagePreview').attr('src', url).show();
+                    $('#previewPlaceholder').hide();
+                } else {
+                    $('#imagePreview').hide();
+                    $('#previewPlaceholder').show();
+                }
+            });
+        });
+    </script>
+}

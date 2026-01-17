@@ -1,0 +1,95 @@
+@model List<MovieReviewSite.Models.Movie>
+@{
+    ViewData["Title"] = "首頁";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-4"><i class="fas fa-film"></i> 電影列表</h2>
+        
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" action="@Url.Action("Index", "Home")" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">分類</label>
+                        <select name="category" class="form-select">
+                            <option value="">全部</option>
+                            @foreach (var cat in ViewBag.Categories as List<string>)
+                            {
+                                <option value="@cat" selected="@(ViewBag.SelectedCategory == cat)">@cat</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">年度</label>
+                        <input type="number" name="year" class="form-control" value="@ViewBag.SelectedYear" placeholder="例如: 2023" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">&nbsp;</label>
+                        <div>
+                            <button type="submit" class="btn btn-primary w-100">搜尋</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="row">
+        @foreach (var movie in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 movie-card">
+                    <div class="movie-image-container">
+                        <img src="@movie.ImageUrl" alt="@movie.Title" class="card-img-top movie-image" 
+                             onerror="this.src='https://via.placeholder.com/300x450?text=No+Image'" />
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">@movie.Title</h5>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar"></i> @movie.ReleaseYear | 
+                                <i class="fas fa-tag"></i> @movie.Category
+                            </small>
+                        </p>
+                        <p class="card-text text-truncate">@movie.Description</p>
+                        <div class="mb-2">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <i class="fas fa-star @(i <= Math.Round(movie.AverageRating) ? "text-warning" : "text-secondary")"></i>
+                            }
+                            <span class="ms-2">@movie.AverageRating.ToString("F1") (@movie.TotalVotes 票)</span>
+                        </div>
+                        <a href="@Url.Action("Details", "Home", new { id = movie.Id })" class="btn btn-primary btn-sm">
+                            查看詳情 <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> 目前沒有電影資料
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('.movie-card').hover(
+                function() {
+                    $(this).addClass('shadow-lg').css('transform', 'translateY(-5px)');
+                },
+                function() {
+                    $(this).removeClass('shadow-lg').css('transform', 'translateY(0)');
+                }
+            );
+        });
+    </script>
+}

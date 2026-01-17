@@ -1,0 +1,114 @@
+@model List<MovieReviewSite.Models.Movie>
+@{
+    ViewData["Title"] = "電影管理";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-film"></i> 電影管理</h2>
+    <div>
+        <form method="post" action="@Url.Action("InitializeSampleData", "Movie")" class="d-inline me-2" 
+              onsubmit="return confirm('確定要初始化範例資料嗎？這將新增 20 筆電影資料。');">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-database"></i> 初始化範例資料
+            </button>
+        </form>
+        <a href="@Url.Action("Create", "Movie")" class="btn btn-primary">
+            <i class="fas fa-plus"></i> 新增電影
+        </a>
+    </div>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["Message"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" action="@Url.Action("Index", "Movie")" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">分類</label>
+                <select name="category" class="form-select">
+                    <option value="">全部</option>
+                    @foreach (var cat in ViewBag.Categories as List<string>)
+                    {
+                        <option value="@cat" selected="@(ViewBag.SelectedCategory == cat)">@cat</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">年度</label>
+                <input type="number" name="year" class="form-control" value="@ViewBag.SelectedYear" placeholder="例如: 2023" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">&nbsp;</label>
+                <div>
+                    <button type="submit" class="btn btn-secondary w-100">搜尋</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model != null && Model.Any())
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width: 100px;">海報</th>
+                    <th>電影名稱</th>
+                    <th>分類</th>
+                    <th>年度</th>
+                    <th>導演</th>
+                    <th>評分</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var movie in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="@movie.ImageUrl" alt="@movie.Title" class="admin-movie-image" 
+                                 onerror="this.src='https://via.placeholder.com/60x90?text=No+Image'" />
+                        </td>
+                        <td><strong>@movie.Title</strong></td>
+                        <td><span class="badge bg-primary">@movie.Category</span></td>
+                        <td>@movie.ReleaseYear</td>
+                        <td>@movie.Director</td>
+                        <td>
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <i class="fas fa-star @(i <= Math.Round(movie.AverageRating) ? "text-warning" : "text-secondary")"></i>
+                            }
+                            <span class="ms-1">@movie.AverageRating.ToString("F1")</span>
+                        </td>
+                        <td>
+                            <a href="@Url.Action("Edit", "Movie", new { id = movie.Id })" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i> 編輯
+                            </a>
+                            <form method="post" action="@Url.Action("Delete", "Movie", new { id = movie.Id })" 
+                                  class="d-inline" onsubmit="return confirm('確定要刪除這部電影嗎？');">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i> 刪除
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> 目前沒有電影資料
+        <br />
+        <small>您可以點擊上方的「初始化範例資料」按鈕，快速新增 20 筆範例電影資料。</small>
+    </div>
+}

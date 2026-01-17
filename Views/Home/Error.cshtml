@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "錯誤";
+}
+
+<div class="text-center">
+    <h1 class="display-4 text-danger">
+        <i class="fas fa-exclamation-triangle"></i> 發生錯誤
+    </h1>
+    <p class="lead">抱歉，處理您的請求時發生錯誤。</p>
+    <a href="@Url.Action("Index", "Home")" class="btn btn-primary">
+        <i class="fas fa-home"></i> 返回首頁
+    </a>
+</div>
